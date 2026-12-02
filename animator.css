@@ -1,0 +1,368 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  --app-bg: #1a1a2e;
+  --app-text: #d4c5a0;
+  --code-col-bg: #0f0f1e;
+  --border: #3a3a5e;
+  --button-bg: #2a2a4a;
+  --button-border: #4a4a8a;
+  --button-hover: #3a3a5e;
+  --header-bg: #1a1a3e;
+  --title-text: #e8d8b0;
+  --editor-bg: #0d0d1a;
+  --editor-text: #d4c5a0;
+  --editor-gutter-text: #3a3a5e;
+  --editor-active-line: #16162c;
+  --editor-selection: #2a3a55;
+  --editor-match-bg: #2a4a3a;
+  --editor-match-text: #fff;
+  --editor-focus: #6a6aaa;
+  --editor-keyword: #c792ea;
+  --editor-comment: #6a7a6a;
+  --editor-string: #c3e88d;
+  --editor-number: #f78c6c;
+  --editor-atom: #82aaff;
+  --editor-type: #ffcb6b;
+  --editor-operator: #89ddff;
+  --reference-bg: #0d0d1a;
+  --reference-text: #b8a888;
+  --reference-hover: #e8d8b0;
+  --reference-group: #8a8aca;
+  --reference-signature: #89ddff;
+  --reference-description: #6a7a8a;
+  --canvas-bg: #0a0a14;
+  --output-text: #cfe3ff;
+  --panel-bg: rgb(15 15 30 / 88%);
+  --control-text: #d4c5a0;
+  --input-bg: #0d0d1a;
+  --input-border: #4a4a8a;
+  --slider-accent: #89ddff;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.app.light-mode {
+  --app-bg: #f3f1ea;
+  --app-text: #343434;
+  --code-col-bg: #fcfbf7;
+  --border: #d5d0c4;
+  --button-bg: #e9e5db;
+  --button-border: #c5bfae;
+  --button-hover: #ded9cc;
+  --header-bg: #ede9de;
+  --title-text: #4a4438;
+  --editor-bg: #fffefa;
+  --editor-text: #242424;
+  --editor-gutter-text: #888477;
+  --editor-active-line: #f3f0e8;
+  --editor-selection: #c9ddf5;
+  --editor-match-bg: #dcebd8;
+  --editor-match-text: #243323;
+  --editor-focus: #7a9ac4;
+  --editor-keyword: #7b3fa1;
+  --editor-comment: #778074;
+  --editor-string: #477a35;
+  --editor-number: #b65324;
+  --editor-atom: #315ea8;
+  --editor-type: #926510;
+  --editor-operator: #196c8a;
+  --reference-bg: #fffefa;
+  --reference-text: #625c50;
+  --reference-hover: #37342e;
+  --reference-group: #6355a5;
+  --reference-signature: #116b82;
+  --reference-description: #68747b;
+  --canvas-bg: #fdfcf8;
+  --output-text: #34495e;
+  --panel-bg: rgb(252 251 247 / 94%);
+  --control-text: #343434;
+  --input-bg: #fffefa;
+  --input-border: #c5bfae;
+  --slider-accent: #527fae;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid var(--border);
+  background: var(--code-col-bg);
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--button-bg);
+  color: var(--app-text);
+  border: 1px solid var(--button-border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: var(--button-hover); }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+}
+.code-title {
+  color: var(--title-text);
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--editor-bg);
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--reference-bg);
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--reference-text);
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: var(--reference-hover); }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: var(--reference-group);
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: var(--reference-signature);
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: var(--reference-description); font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas-bg);
+  container-type: size;
+}
+
+/* Evaluation errors overlay the drawing area without taking space from canvas. */
+.output {
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  z-index: 4;
+  max-width: min(45%, 420px);
+  max-height: 30%;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--output-text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-bg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* Fill the animation area. Canvas controls overlay the drawing. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.canvas.panning { cursor: grabbing; }
+.canvas.editing-corner { cursor: crosshair; }
+.canvas.editing-edge { cursor: move; }
+.canvas.dragging-edit { cursor: grabbing; }
+
+.view-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-bg);
+}
+
+.view-controls .icon-btn {
+  min-width: 32px;
+}
+
+.view-controls button:last-child {
+  padding-inline: 10px;
+}
+
+.animation-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto minmax(50px, 1.15fr) repeat(4, minmax(42px, 1fr)) 48px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-bg);
+}
+
+.playback-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.animation-controls .icon-btn {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.timeline-control {
+  min-width: 0;
+  max-width: none;
+}
+
+.animation-control {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  max-width: none;
+  color: var(--control-text);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.animation-control input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--slider-accent);
+}
+
+.color-control {
+  min-width: 0;
+}
+
+.animation-control input[type="color"] {
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  cursor: pointer;
+}
+
+.animation-control select {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--control-text);
+  font: inherit;
+}
